@@ -8,6 +8,9 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY start-with-redis.sh /usr/local/bin/start-with-redis.sh
-RUN chmod 755 /usr/local/bin/start-with-redis.sh
+COPY provision-loop.sh /usr/local/bin/provision-loop.sh
+COPY provision.py /usr/local/bin/provision.py
+COPY samples/ /opt/deepware-samples/
+RUN chmod 755 /usr/local/bin/start-with-redis.sh /usr/local/bin/provision-loop.sh
 
 ENTRYPOINT ["/usr/local/bin/start-with-redis.sh"]
