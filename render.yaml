@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: paperless-test
+    runtime: image
+    image:
+      url: ghcr.io/paperless-ngx/paperless-ngx:latest
+    region: frankfurt
+    plan: standard
+    healthCheckPath: /
+    disk:
+      name: paperless-test-data
+      mountPath: /usr/src/paperless/data
+      sizeGB: 5
+    envVars:
+      - key: PAPERLESS_REDIS
+        fromService:
+          type: keyvalue
+          name: paperless-test-redis
+          property: connectionString
+      - key: PAPERLESS_SECRET_KEY
+        generateValue: true
+      - key: PAPERLESS_ADMIN_USER
+        value: deepware
+      - key: PAPERLESS_ADMIN_PASSWORD
+        generateValue: true
+      - key: PAPERLESS_PORT
+        value: "10000"
+      - key: PAPERLESS_DATA_DIR
+        value: /usr/src/paperless/data
+      - key: PAPERLESS_MEDIA_ROOT
+        value: /usr/src/paperless/data/media
+      - key: PAPERLESS_OCR_LANGUAGE
+        value: deu+eng
+      - key: PAPERLESS_TIME_ZONE
+        value: Europe/Berlin
+      - key: PAPERLESS_TASK_WORKERS
+        value: "1"
+      - key: PAPERLESS_THREADS_PER_WORKER
+        value: "1"
+      - key: PAPERLESS_TIKA_ENABLED
+        value: "0"
+      - key: PAPERLESS_CONSUMER_POLLING
+        value: "0"
+
+  - type: keyvalue
+    name: paperless-test-redis
+    region: frankfurt
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
