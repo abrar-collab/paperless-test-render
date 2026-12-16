@@ -164,14 +164,16 @@ def assign_samples():
             if set(doc.tags.values_list("id", flat=True)) != want:
                 doc.tags.set(list(want))
             assign_perm("view_document", groups[key], doc)
-            # Make sure the file is stored under the rendered storage path.
-            if doc.filename and "{" in doc.filename:
+            # Make sure the file is stored under the rendered storage path
+            # (saving triggers Paperless's rename/move handler).
+            doc.refresh_from_db()
+            if not doc.filename or "{" in doc.filename:
                 try:
-                    from documents.tasks import update_document_content_maybe_archive_file
-                    update_document_content_maybe_archive_file(doc.pk)
-                    log(f"queued file move for document {doc.pk}")
+                    doc.save()
+                    doc.refresh_from_db()
+                    log(f"moved document {doc.pk} to {doc.filename}")
                 except Exception as e:  # noqa: BLE001
-                    log(f"WARNING could not queue file move for {doc.pk}: {e!r}")
+                    log(f"WARNING could not move document {doc.pk}: {e!r}")
             done += 1
     return done
 
