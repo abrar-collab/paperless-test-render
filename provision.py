@@ -32,9 +32,9 @@ storage = {}
 for key in ("A", "B"):
     sp, _ = StoragePath.objects.get_or_create(
         name=f"Unternehmen {key}",
-        defaults={"path": f"Unternehmen-{key}/{{ created_year }}/{{ document_type }}/{{ title }}"},
+        defaults={"path": f"Unternehmen-{key}/{{{{ created_year }}}}/{{{{ document_type }}}}/{{{{ title }}}}"},
     )
-    sp.path = f"Unternehmen-{key}/{{ created_year }}/{{ document_type }}/{{ title }}"
+    sp.path = f"Unternehmen-{key}/{{{{ created_year }}}}/{{{{ document_type }}}}/{{{{ title }}}}"
     sp.matching_algorithm = StoragePath.MATCH_NONE
     sp.save()
     storage[key] = sp
