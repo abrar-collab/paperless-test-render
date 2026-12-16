@@ -1,9 +1,8 @@
 services:
   - type: web
     name: paperless-test
-    runtime: image
-    image:
-      url: ghcr.io/paperless-ngx/paperless-ngx:latest
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     region: frankfurt
     plan: standard
     healthCheckPath: /
@@ -13,10 +12,7 @@ services:
       sizeGB: 5
     envVars:
       - key: PAPERLESS_REDIS
-        fromService:
-          type: keyvalue
-          name: paperless-test-redis
-          property: connectionString
+        value: redis://localhost:6379
       - key: PAPERLESS_SECRET_KEY
         generateValue: true
       - key: PAPERLESS_ADMIN_USER
@@ -41,10 +37,3 @@ services:
         value: "0"
       - key: PAPERLESS_CONSUMER_POLLING
         value: "0"
-
-  - type: keyvalue
-    name: paperless-test-redis
-    region: frankfurt
-    plan: free
-    maxmemoryPolicy: noeviction
-    ipAllowList: []
